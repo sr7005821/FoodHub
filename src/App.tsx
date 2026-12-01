@@ -1,0 +1,451 @@
+
+import { useEffect, useState } from "react";
+
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import Categories from "./components/Categories";
+import FoodGrid from "./components/FoodGrid";
+import Cart from "./components/Cart";
+import Checkout from "./components/Checkout";
+import Login from "./components/Login";
+import Signup from "./components/Signup";
+import MyOrders from "./components/MyOrders";
+import AdminDashboard from "./components/AdminDashboard";
+
+import type { Food } from "./data/foods";
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+export type CartItem = Food & {
+  quantity: number;
+};
+
+export type LoggedInUser = {
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+};
+
+function App() {
+  const [selectedCategory, setSelectedCategory] =
+    useState<string>("All");
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [myOrdersOpen, setMyOrdersOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+
+  const [authPage, setAuthPage] =
+    useState<"login" | "signup" | null>(null);
+
+  const [currentUser, setCurrentUser] =
+    useState<LoggedInUser | null>(null);
+
+  const [csrfToken, setCsrfToken] = useState("");
+
+  const [checkingSession, setCheckingSession] =
+    useState(true);
+
+  const [loggingOut, setLoggingOut] =
+    useState(false);
+
+  const isAdmin = currentUser?.role === "Admin";
+
+  // Restore login session and CSRF token after refresh.
+  useEffect(() => {
+    let active = true;
+
+    const restoreSession = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/auth/me`,
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
+
+        if (!response.ok) {
+          if (active) {
+            setCurrentUser(null);
+            setCsrfToken("");
+          }
+          return;
+        }
+
+        const user: LoggedInUser =
+          await response.json();
+
+        const csrfResponse = await fetch(
+          `${API_URL}/api/auth/csrf`,
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+          }
+        );
+
+        if (!csrfResponse.ok) {
+          throw new Error(
+            "Unable to restore CSRF token."
+          );
+        }
+
+        const csrfData: {
+          csrfToken?: string;
+        } = await csrfResponse.json();
+
+        if (
+          typeof csrfData.csrfToken !== "string" ||
+          !csrfData.csrfToken
+        ) {
+          throw new Error(
+            "Invalid CSRF token response."
+          );
+        }
+
+        if (active) {
+          setCurrentUser(user);
+          setCsrfToken(csrfData.csrfToken);
+        }
+      } catch (error) {
+        console.error(
+          "Session restoration failed:",
+          error
+        );
+
+        if (active) {
+          setCurrentUser(null);
+          setCsrfToken("");
+        }
+      } finally {
+        if (active) {
+          setCheckingSession(false);
+        }
+      }
+    };
+
+    void restoreSession();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLoginSuccess = (
+    user: LoggedInUser,
+    token: string
+  ) => {
+    setCurrentUser(user);
+    setCsrfToken(token);
+    setAuthPage(null);
+    setAdminOpen(false);
+  };
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+
+    try {
+      let token = csrfToken;
+
+      // Recover CSRF token if React state was reset.
+      if (!token) {
+        const csrfResponse = await fetch(
+          `${API_URL}/api/auth/csrf`,
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+          }
+        );
+
+        if (!csrfResponse.ok) {
+          throw new Error(
+            "Unable to obtain security token."
+          );
+        }
+
+        const csrfData: {
+          csrfToken?: string;
+        } = await csrfResponse.json();
+
+        if (
+          typeof csrfData.csrfToken !== "string" ||
+          !csrfData.csrfToken
+        ) {
+          throw new Error(
+            "Invalid security token."
+          );
+        }
+
+        token = csrfData.csrfToken;
+        setCsrfToken(token);
+      }
+
+      const response = await fetch(
+        `${API_URL}/api/auth/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "X-CSRF-Token": token,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Logout failed (${response.status}).`
+        );
+      }
+
+      setCurrentUser(null);
+      setCsrfToken("");
+      setAuthPage(null);
+      setMyOrdersOpen(false);
+      setAdminOpen(false);
+      setCartOpen(false);
+      setCheckoutOpen(false);
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      alert(
+        "Unable to logout. Please try again."
+      );
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const addToCart = (food: Food) => {
+    setCart((previous) => {
+      const existing = previous.find(
+        (item) => item.id === food.id
+      );
+
+      if (existing) {
+        return previous.map((item) =>
+          item.id === food.id
+            ? {
+                ...item,
+                quantity: item.quantity + 1,
+              }
+            : item
+        );
+      }
+
+      return [
+        ...previous,
+        { ...food, quantity: 1 },
+      ];
+    });
+  };
+
+  const updateQuantity = (
+    id: number,
+    change: number
+  ) => {
+    setCart((previous) =>
+      previous
+        .map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                quantity: item.quantity + change,
+              }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const removeFromCart = (id: number) => {
+    setCart((previous) =>
+      previous.filter(
+        (item) => item.id !== id
+      )
+    );
+  };
+
+  const cartCount = cart.reduce(
+    (total, item) =>
+      total + item.quantity,
+    0
+  );
+
+  const openCheckout = () => {
+    if (cart.length === 0) return;
+
+    setCartOpen(false);
+    setMyOrdersOpen(false);
+    setAdminOpen(false);
+    setCheckoutOpen(true);
+  };
+
+  const backToCart = () => {
+    setCheckoutOpen(false);
+    setCartOpen(true);
+  };
+
+  const handleOrderPlaced = () => {
+    setCart([]);
+    setCartOpen(false);
+  };
+
+  const continueShopping = () => {
+    setCheckoutOpen(false);
+    setCartOpen(false);
+    setSelectedCategory("All");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  const openMyOrders = () => {
+    setCartOpen(false);
+    setCheckoutOpen(false);
+    setAdminOpen(false);
+    setMyOrdersOpen(true);
+  };
+
+  const openAdminDashboard = () => {
+    if (!isAdmin) return;
+
+    setCartOpen(false);
+    setCheckoutOpen(false);
+    setMyOrdersOpen(false);
+    setAdminOpen(true);
+  };
+
+  return (
+    <>
+      <Navbar
+        cartCount={cartCount}
+        onCartClick={() => {
+          setMyOrdersOpen(false);
+          setAdminOpen(false);
+          setCartOpen(true);
+        }}
+        onLoginClick={() =>
+          setAuthPage("login")
+        }
+        onMyOrdersClick={openMyOrders}
+        currentUser={currentUser}
+        onLogout={handleLogout}
+      />
+
+      {isAdmin && (
+        <div
+          style={{
+            position: "fixed",
+            right: 20,
+            bottom: 20,
+            zIndex: 1000,
+          }}
+        >
+          <button
+            type="button"
+            onClick={openAdminDashboard}
+            style={{
+              background: "#f4511e",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: 12,
+              padding: "14px 20px",
+              fontWeight: 700,
+              cursor: "pointer",
+              boxShadow:
+                "0 4px 16px rgba(0,0,0,0.2)",
+            }}
+          >
+            Admin Dashboard
+          </button>
+        </div>
+      )}
+
+      <Hero />
+
+      <Categories
+        selected={selectedCategory}
+        onSelect={setSelectedCategory}
+      />
+
+      <FoodGrid
+        selectedCategory={selectedCategory}
+        onAddToCart={addToCart}
+      />
+
+      {cartOpen && !checkoutOpen && (
+        <Cart
+          items={cart}
+          onClose={() =>
+            setCartOpen(false)
+          }
+          onUpdateQuantity={updateQuantity}
+          onRemove={removeFromCart}
+          onCheckout={openCheckout}
+        />
+      )}
+
+      {checkoutOpen && (
+        <Checkout
+          items={cart}
+          csrfToken={csrfToken}
+          onBack={backToCart}
+          onOrderPlaced={handleOrderPlaced}
+          onContinueShopping={continueShopping}
+        />
+      )}
+
+      {myOrdersOpen && currentUser && (
+        <MyOrders
+          onClose={() =>
+            setMyOrdersOpen(false)
+          }
+        />
+      )}
+
+      {adminOpen && isAdmin && (
+        <AdminDashboard
+          onClose={() =>
+            setAdminOpen(false)
+          }
+        />
+      )}
+
+      {!checkingSession &&
+        authPage === "login" && (
+          <Login
+            onClose={() =>
+              setAuthPage(null)
+            }
+            onSignupClick={() =>
+              setAuthPage("signup")
+            }
+            onLoginSuccess={
+              handleLoginSuccess
+            }
+          />
+        )}
+
+      {authPage === "signup" && (
+        <Signup
+          onClose={() =>
+            setAuthPage(null)
+          }
+          onLoginClick={() =>
+            setAuthPage("login")
+          }
+        />
+      )}
+    </>
+  );
+}
+
+export default App;

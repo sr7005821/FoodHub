@@ -1,0 +1,202 @@
+
+/* Login Page Background */
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(20, 20, 20, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  backdrop-filter: blur(5px);
+}
+
+/* Main Login Card */
+.login-container {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 38px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: loginFadeIn 0.3s ease;
+}
+
+/* Close Button */
+.login-close {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  background: transparent;
+  border: none;
+  color: #777;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+/* FoodHub Logo */
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #f4511e;
+  margin-bottom: 25px;
+}
+
+.login-brand h2 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0;
+}
+
+/* Heading */
+.login-container h1 {
+  font-size: 28px;
+  text-align: center;
+  color: #222;
+  margin: 0 0 10px;
+}
+
+.login-container > p {
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+/* Form */
+.login-container form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-container label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 9px;
+}
+
+/* Input Fields */
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 0 14px;
+  margin-bottom: 22px;
+  color: #999;
+  background: #fff;
+  transition: border-color 0.2s ease;
+}
+
+.login-input:focus-within {
+  border-color: #f4511e;
+}
+
+.login-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: #222;
+}
+
+.login-input input::placeholder {
+  color: #aaa;
+}
+
+/* Show / Hide Password */
+.login-input button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #777;
+  padding: 5px;
+  cursor: pointer;
+}
+
+/* Login Button */
+.login-submit {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #f4511e;
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.login-submit:hover {
+  background: #d84315;
+}
+
+/* Error Message */
+.login-error {
+  color: #dc2626;
+  background: #fff1f2;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+
+/* Signup Link */
+.login-container .login-switch {
+  text-align: center;
+  margin: 25px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.login-switch button {
+  border: none;
+  background: transparent;
+  color: #f4511e;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 3px;
+}
+
+/* Animation */
+@keyframes loginFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .login-container {
+    padding: 28px 22px;
+    border-radius: 15px;
+  }
+
+  .login-container h1 {
+    font-size: 24px;
+  }
+}

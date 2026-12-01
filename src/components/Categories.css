@@ -1,0 +1,84 @@
+
+.categories-section {
+  padding: 80px 7%;
+  background: #ffffff;
+}
+
+.categories-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.categories-heading span {
+  color: #f4511e;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.categories-heading h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  color: #222;
+  margin: 12px 0;
+}
+
+.categories-heading p {
+  color: #777;
+  font-size: 16px;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.category-card {
+  background: #fff8f3;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  padding: 32px 16px;
+  text-align: center;
+  cursor: pointer;
+  color: #222;
+  transition: 0.3s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 25px #00000012;
+}
+
+.category-card.active {
+  border-color: #f4511e;
+  background: #fff0e6;
+}
+
+.category-emoji {
+  font-size: 55px;
+  display: block;
+  margin-bottom: 18px;
+}
+
+.category-card h3 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+
+.category-card p {
+  color: #777;
+  font-size: 14px;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,128 @@
+
+.checkout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.checkout-panel {
+  background: white;
+  border-radius: 20px;
+  padding: 32px;
+  width: 100%;
+  max-width: 550px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px #00000025;
+}
+
+.checkout-panel h2 {
+  color: #222;
+  margin: 15px 0 8px;
+}
+
+.checkout-panel > p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.checkout-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #f4511e;
+  padding: 5px 0;
+}
+
+.checkout-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.checkout-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #333;
+  font-weight: 600;
+}
+
+.checkout-panel input,
+.checkout-panel textarea,
+.checkout-panel select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font: inherit;
+  background: white;
+  color: #222;
+}
+
+.checkout-panel input:focus,
+.checkout-panel textarea:focus {
+  outline: 2px solid #ffb69b;
+}
+
+.checkout-summary {
+  background: #fff8f3;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.checkout-summary h3 {
+  margin-top: 0;
+  color: #222;
+}
+
+.checkout-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 9px 0;
+  color: #444;
+}
+
+.checkout-summary .checkout-grand-total {
+  border-top: 1px solid #ddd;
+  margin-top: 12px;
+  padding-top: 18px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.checkout-grand-total strong {
+  color: #f4511e;
+}
+
+.place-order-btn,
+.checkout-success button {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  background: #f4511e;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkout-success {
+  text-align: center;
+}
+
+.checkout-success h2 {
+  color: #16a34a;
+}
+
+.checkout-success button {
+  margin-top: 20px;
+}

@@ -1,0 +1,175 @@
+
+import { useEffect, useState } from "react";
+import { Search, Star, ShoppingCart } from "lucide-react";
+import { foods as localFoods } from "../data/foods";
+import type { Food } from "../data/foods";
+import "./FoodGrid.css";
+
+type Props = {
+  selectedCategory: string;
+  onAddToCart: (food: Food) => void;
+};
+
+type ApiFood = {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  imageUrl: string;
+  isAvailable: boolean;
+};
+
+function FoodGrid({
+  selectedCategory,
+  onAddToCart,
+}: Props) {
+  const [search, setSearch] = useState("");
+  const [foods, setFoods] = useState<Food[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadFoods() {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/foods`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch foods");
+        }
+
+        const apiFoods: ApiFood[] = await response.json();
+
+        const mappedFoods: Food[] = apiFoods
+          .filter((food) => food.isAvailable)
+          .map((food) => {
+            const localFood = localFoods.find(
+              (item) => item.id === food.id
+            );
+
+            return {
+              id: food.id,
+              name: food.name,
+              description: food.description,
+              category: localFood?.category ?? food.category,
+              price: food.price,
+              rating: localFood?.rating ?? 0,
+              image:
+                food.imageUrl ||
+                localFood?.image ||
+                "/images/placeholder.jpg",
+            };
+          });
+
+        setFoods(mappedFoods);
+        setError("");
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        console.error(err);
+        setError(
+          "Unable to load foods. Please check backend API."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadFoods();
+
+    return () => controller.abort();
+  }, []);
+
+  const filteredFoods = foods.filter((food) => {
+    const matchesCategory =
+      selectedCategory === "All" ||
+      food.category === selectedCategory;
+
+    const matchesSearch = food.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    return matchesCategory && matchesSearch;
+  });
+
+  return (
+    <section className="food-section" id="menu">
+      <div className="food-heading">
+        <span>OUR DELICIOUS MENU</span>
+        <h2>Explore Our Food</h2>
+        <p>Search and order your favorite meals.</p>
+      </div>
+
+      <div className="food-search">
+        <Search size={21} />
+        <input
+          type="text"
+          placeholder="Search pizza, burger, biryani..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {loading && (
+        <p className="no-food">
+          Loading delicious foods...
+        </p>
+      )}
+
+      {error && <p className="no-food">{error}</p>}
+
+      {!loading && !error && (
+        <>
+          <div className="food-grid">
+            {filteredFoods.map((food) => (
+              <article className="food-card" key={food.id}>
+                <img src={food.image} alt={food.name} />
+
+                <div className="food-info">
+                  <span className="food-category">
+                    {food.category}
+                  </span>
+
+                  <h3>{food.name}</h3>
+                  <p>{food.description}</p>
+
+                  <div className="food-rating">
+                    <Star size={17} fill="currentColor" />
+                    {food.rating}
+                  </div>
+
+                  <div className="food-bottom">
+                    <strong>Rs. {food.price}</strong>
+
+                    <button
+                      type="button"
+                      onClick={() => onAddToCart(food)}
+                    >
+                      <ShoppingCart size={17} />
+                      Add
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {filteredFoods.length === 0 && (
+            <p className="no-food">
+              No food found. Try another search!
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export default FoodGrid;
