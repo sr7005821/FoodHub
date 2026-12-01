@@ -29,7 +29,7 @@ export type LoggedInUser = {
 
 function App() {
   const [selectedCategory, setSelectedCategory] =
-    useState<string>("All");
+    useState("All");
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -53,7 +53,10 @@ function App() {
 
   const isAdmin = currentUser?.role === "Admin";
 
-  // Restore login session and CSRF token after refresh.
+  // =========================
+  // RESTORE SESSION
+  // =========================
+
   useEffect(() => {
     let active = true;
 
@@ -64,6 +67,7 @@ function App() {
           {
             method: "GET",
             credentials: "include",
+            cache: "no-store",
           }
         );
 
@@ -88,38 +92,28 @@ function App() {
         );
 
         if (!csrfResponse.ok) {
-          throw new Error(
-            "Unable to restore CSRF token."
-          );
+          throw new Error("Unable to restore CSRF token.");
         }
 
-        const csrfData: {
-          csrfToken?: string;
-        } = await csrfResponse.json();
+        const csrfData = await csrfResponse.json();
 
-        if (
-          typeof csrfData.csrfToken !== "string" ||
-          !csrfData.csrfToken
-        ) {
-          throw new Error(
-            "Invalid CSRF token response."
-          );
+        if (!csrfData.csrfToken) {
+          throw new Error("CSRF token missing.");
         }
 
         if (active) {
           setCurrentUser(user);
           setCsrfToken(csrfData.csrfToken);
         }
+
       } catch (error) {
-        console.error(
-          "Session restoration failed:",
-          error
-        );
+        console.error("Session restoration failed:", error);
 
         if (active) {
           setCurrentUser(null);
           setCsrfToken("");
         }
+
       } finally {
         if (active) {
           setCheckingSession(false);
@@ -134,6 +128,10 @@ function App() {
     };
   }, []);
 
+  // =========================
+  // LOGIN SUCCESS
+  // =========================
+
   const handleLoginSuccess = (
     user: LoggedInUser,
     token: string
@@ -144,48 +142,43 @@ function App() {
     setAdminOpen(false);
   };
 
+  // =========================
+  // LOGOUT
+  // =========================
+
   const handleLogout = async () => {
     if (loggingOut) return;
 
     setLoggingOut(true);
 
     try {
-      let token = csrfToken;
+      // Get the current CSRF token.
+      const csrfResponse = await fetch(
+        `${API_URL}/api/auth/csrf`,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
 
-      // Recover CSRF token if React state was reset.
-      if (!token) {
-        const csrfResponse = await fetch(
-          `${API_URL}/api/auth/csrf`,
-          {
-            method: "GET",
-            credentials: "include",
-            cache: "no-store",
-          }
+      if (!csrfResponse.ok) {
+        throw new Error(
+          `Unable to obtain CSRF token (${csrfResponse.status}).`
         );
-
-        if (!csrfResponse.ok) {
-          throw new Error(
-            "Unable to obtain security token."
-          );
-        }
-
-        const csrfData: {
-          csrfToken?: string;
-        } = await csrfResponse.json();
-
-        if (
-          typeof csrfData.csrfToken !== "string" ||
-          !csrfData.csrfToken
-        ) {
-          throw new Error(
-            "Invalid security token."
-          );
-        }
-
-        token = csrfData.csrfToken;
-        setCsrfToken(token);
       }
 
+      const csrfData = await csrfResponse.json();
+
+      const token = csrfData.csrfToken;
+
+      if (!token) {
+        throw new Error("CSRF token missing.");
+      }
+
+      setCsrfToken(token);
+
+      // Send logout request.
       const response = await fetch(
         `${API_URL}/api/auth/logout`,
         {
@@ -198,11 +191,14 @@ function App() {
       );
 
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+
         throw new Error(
-          `Logout failed (${response.status}).`
+          data.message || `Logout failed (${response.status}).`
         );
       }
 
+      // Clear React session.
       setCurrentUser(null);
       setCsrfToken("");
       setAuthPage(null);
@@ -210,16 +206,24 @@ function App() {
       setAdminOpen(false);
       setCartOpen(false);
       setCheckoutOpen(false);
+
     } catch (error) {
       console.error("Logout error:", error);
 
       alert(
-        "Unable to logout. Please try again."
+        error instanceof Error
+          ? error.message
+          : "Unable to logout."
       );
+
     } finally {
       setLoggingOut(false);
     }
   };
+
+  // =========================
+  // CART
+  // =========================
 
   const addToCart = (food: Food) => {
     setCart((previous) => {
@@ -265,17 +269,18 @@ function App() {
 
   const removeFromCart = (id: number) => {
     setCart((previous) =>
-      previous.filter(
-        (item) => item.id !== id
-      )
+      previous.filter((item) => item.id !== id)
     );
   };
 
   const cartCount = cart.reduce(
-    (total, item) =>
-      total + item.quantity,
+    (total, item) => total + item.quantity,
     0
   );
+
+  // =========================
+  // CHECKOUT
+  // =========================
 
   const openCheckout = () => {
     if (cart.length === 0) return;
@@ -307,12 +312,20 @@ function App() {
     });
   };
 
+  // =========================
+  // MY ORDERS
+  // =========================
+
   const openMyOrders = () => {
     setCartOpen(false);
     setCheckoutOpen(false);
     setAdminOpen(false);
     setMyOrdersOpen(true);
   };
+
+  // =========================
+  // ADMIN
+  // =========================
 
   const openAdminDashboard = () => {
     if (!isAdmin) return;
@@ -323,6 +336,10 @@ function App() {
     setAdminOpen(true);
   };
 
+  // =========================
+  // UI
+  // =========================
+
   return (
     <>
       <Navbar
@@ -332,9 +349,7 @@ function App() {
           setAdminOpen(false);
           setCartOpen(true);
         }}
-        onLoginClick={() =>
-          setAuthPage("login")
-        }
+        onLoginClick={() => setAuthPage("login")}
         onMyOrdersClick={openMyOrders}
         currentUser={currentUser}
         onLogout={handleLogout}
@@ -360,8 +375,7 @@ function App() {
               padding: "14px 20px",
               fontWeight: 700,
               cursor: "pointer",
-              boxShadow:
-                "0 4px 16px rgba(0,0,0,0.2)",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
             }}
           >
             Admin Dashboard
@@ -384,9 +398,7 @@ function App() {
       {cartOpen && !checkoutOpen && (
         <Cart
           items={cart}
-          onClose={() =>
-            setCartOpen(false)
-          }
+          onClose={() => setCartOpen(false)}
           onUpdateQuantity={updateQuantity}
           onRemove={removeFromCart}
           onCheckout={openCheckout}
@@ -405,43 +417,28 @@ function App() {
 
       {myOrdersOpen && currentUser && (
         <MyOrders
-          onClose={() =>
-            setMyOrdersOpen(false)
-          }
+          onClose={() => setMyOrdersOpen(false)}
         />
       )}
 
       {adminOpen && isAdmin && (
         <AdminDashboard
-          onClose={() =>
-            setAdminOpen(false)
-          }
+          onClose={() => setAdminOpen(false)}
         />
       )}
 
-      {!checkingSession &&
-        authPage === "login" && (
-          <Login
-            onClose={() =>
-              setAuthPage(null)
-            }
-            onSignupClick={() =>
-              setAuthPage("signup")
-            }
-            onLoginSuccess={
-              handleLoginSuccess
-            }
-          />
-        )}
+      {!checkingSession && authPage === "login" && (
+        <Login
+          onClose={() => setAuthPage(null)}
+          onSignupClick={() => setAuthPage("signup")}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      )}
 
       {authPage === "signup" && (
         <Signup
-          onClose={() =>
-            setAuthPage(null)
-          }
-          onLoginClick={() =>
-            setAuthPage("login")
-          }
+          onClose={() => setAuthPage(null)}
+          onLoginClick={() => setAuthPage("login")}
         />
       )}
     </>
