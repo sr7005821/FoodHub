@@ -1,10 +1,18 @@
 
 import { useEffect, useState } from "react";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Categories from "./components/Categories";
 import FoodGrid from "./components/FoodGrid";
+import About from "./components/About";
 import Cart from "./components/Cart";
 import Checkout from "./components/Checkout";
 import Login from "./components/Login";
@@ -28,6 +36,9 @@ export type LoggedInUser = {
 };
 
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [selectedCategory, setSelectedCategory] =
     useState("All");
 
@@ -52,6 +63,18 @@ function App() {
     useState(false);
 
   const isAdmin = currentUser?.role === "Admin";
+
+  // =========================
+  // SCROLL ON PAGE CHANGE
+  // =========================
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [location.pathname]);
 
   // =========================
   // RESTORE SESSION
@@ -152,7 +175,6 @@ function App() {
     setLoggingOut(true);
 
     try {
-      // Get the current CSRF token.
       const csrfResponse = await fetch(
         `${API_URL}/api/auth/csrf`,
         {
@@ -178,7 +200,6 @@ function App() {
 
       setCsrfToken(token);
 
-      // Send logout request.
       const response = await fetch(
         `${API_URL}/api/auth/logout`,
         {
@@ -198,7 +219,6 @@ function App() {
         );
       }
 
-      // Clear React session.
       setCurrentUser(null);
       setCsrfToken("");
       setAuthPage(null);
@@ -279,6 +299,15 @@ function App() {
   );
 
   // =========================
+  // CATEGORY NAVIGATION
+  // =========================
+
+  const handleCategorySelect = (category: string) => {
+    setSelectedCategory(category);
+    navigate("/menu");
+  };
+
+  // =========================
   // CHECKOUT
   // =========================
 
@@ -305,6 +334,8 @@ function App() {
     setCheckoutOpen(false);
     setCartOpen(false);
     setSelectedCategory("All");
+
+    navigate("/menu");
 
     window.scrollTo({
       top: 0,
@@ -383,17 +414,71 @@ function App() {
         </div>
       )}
 
-      <Hero />
+      {/* =========================
+          WEBSITE PAGE ROUTES
+          ========================= */}
 
-      <Categories
-        selected={selectedCategory}
-        onSelect={setSelectedCategory}
-      />
+      <main>
+        <Routes>
 
-      <FoodGrid
-        selectedCategory={selectedCategory}
-        onAddToCart={addToCart}
-      />
+          {/* HOME PAGE */}
+
+          <Route
+            path="/"
+            element={<Hero />}
+          />
+
+          {/* MENU PAGE */}
+
+          <Route
+            path="/menu"
+            element={
+              <>
+                <Categories
+                  selected={selectedCategory}
+                  onSelect={setSelectedCategory}
+                />
+
+                <FoodGrid
+                  selectedCategory={selectedCategory}
+                  onAddToCart={addToCart}
+                />
+              </>
+            }
+          />
+
+          {/* CATEGORIES PAGE */}
+
+          <Route
+            path="/categories"
+            element={
+              <Categories
+                selected={selectedCategory}
+                onSelect={handleCategorySelect}
+              />
+            }
+          />
+
+          {/* ABOUT PAGE */}
+
+          <Route
+            path="/about"
+            element={<About />}
+          />
+
+          {/* UNKNOWN ROUTES */}
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+
+        </Routes>
+      </main>
+
+      {/* =========================
+          CART
+          ========================= */}
 
       {cartOpen && !checkoutOpen && (
         <Cart
@@ -405,6 +490,10 @@ function App() {
         />
       )}
 
+      {/* =========================
+          CHECKOUT
+          ========================= */}
+
       {checkoutOpen && (
         <Checkout
           items={cart}
@@ -415,17 +504,29 @@ function App() {
         />
       )}
 
+      {/* =========================
+          MY ORDERS
+          ========================= */}
+
       {myOrdersOpen && currentUser && (
         <MyOrders
           onClose={() => setMyOrdersOpen(false)}
         />
       )}
 
+      {/* =========================
+          ADMIN DASHBOARD
+          ========================= */}
+
       {adminOpen && isAdmin && (
         <AdminDashboard
           onClose={() => setAdminOpen(false)}
         />
       )}
+
+      {/* =========================
+          LOGIN
+          ========================= */}
 
       {!checkingSession && authPage === "login" && (
         <Login
@@ -434,6 +535,10 @@ function App() {
           onLoginSuccess={handleLoginSuccess}
         />
       )}
+
+      {/* =========================
+          SIGNUP
+          ========================= */}
 
       {authPage === "signup" && (
         <Signup

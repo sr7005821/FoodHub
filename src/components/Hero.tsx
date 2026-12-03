@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import { ArrowRight, Clock3, Truck } from "lucide-react";
 import "./Hero.css";
 
@@ -6,7 +6,9 @@ function Hero() {
   return (
     <section className="hero" id="home">
       <div className="hero-content">
-        <span className="hero-tag">Fresh • Fast • Delicious</span>
+        <span className="hero-tag">
+          Fresh &bull; Fast &bull; Delicious
+        </span>
 
         <h1>
           Delicious Food,
@@ -20,13 +22,18 @@ function Hero() {
           delivered right to your doorstep.
         </p>
 
-        <a href="#menu" className="hero-button">
+        <Link to="/menu" className="hero-button">
           Explore Menu <ArrowRight size={20} />
-        </a>
+        </Link>
 
         <div className="hero-features">
-          <span><Truck size={20} /> Fast Delivery</span>
-          <span><Clock3 size={20} /> Fresh Meals</span>
+          <span>
+            <Truck size={20} /> Fast Delivery
+          </span>
+
+          <span>
+            <Clock3 size={20} /> Fresh Meals
+          </span>
         </div>
       </div>
 

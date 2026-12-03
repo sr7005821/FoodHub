@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 
 import {
   Search,
@@ -30,26 +31,26 @@ function Navbar({
 }: Props) {
   return (
     <header className="navbar">
-      <a href="#home" className="navbar-logo">
+      <Link to="/" className="navbar-logo">
         <UtensilsCrossed size={28} />
         <span>FoodHub</span>
-      </a>
+      </Link>
 
       <nav className="navbar-links">
-        <a href="#home">Home</a>
-        <a href="#menu">Menu</a>
-        <a href="#categories">Categories</a>
-        <a href="#about">About</a>
+        <Link to="/">Home</Link>
+        <Link to="/menu">Menu</Link>
+        <Link to="/categories">Categories</Link>
+        <Link to="/about">About</Link>
       </nav>
 
       <div className="navbar-actions">
-        <a
-          href="#menu"
+        <Link
+          to="/menu"
           className="navbar-search"
           aria-label="Search food"
         >
           <Search size={21} />
-        </a>
+        </Link>
 
         <button
           className="navbar-cart"
