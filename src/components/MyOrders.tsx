@@ -5,11 +5,14 @@ import {
   ClipboardList,
   Package,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import "./Checkout.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
+const PAGE_SIZE = 10;
 
 type OrderItem = {
   foodId: number;
@@ -29,18 +32,28 @@ type Order = {
   items: OrderItem[];
 };
 
+type PaginatedOrders = {
+  items: Order[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+};
+
 type Props = {
   onClose: () => void;
 };
 
 async function fetchOrders(
+  page: number,
   signal?: AbortSignal
-): Promise<Order[]> {
+): Promise<PaginatedOrders> {
   const response = await fetch(
-    `${API_URL}/api/orders/my`,
+    `${API_URL}/api/orders/my?page=${page}&pageSize=${PAGE_SIZE}`,
     {
       method: "GET",
       credentials: "include",
+      cache: "no-store",
       signal,
     }
   );
@@ -53,7 +66,28 @@ async function fetchOrders(
     );
   }
 
-  return (await response.json()) as Order[];
+  const data: PaginatedOrders | Order[] =
+    await response.json();
+
+  // Compatibility with the previous backend.
+  if (Array.isArray(data)) {
+    return {
+      items: data.slice(
+        (page - 1) * PAGE_SIZE,
+        page * PAGE_SIZE
+      ),
+      page,
+      pageSize: PAGE_SIZE,
+      totalCount: data.length,
+      totalPages: Math.ceil(data.length / PAGE_SIZE),
+    };
+  }
+
+  if (!data || !Array.isArray(data.items)) {
+    throw new Error("Invalid orders response.");
+  }
+
+  return data;
 }
 
 function MyOrders({ onClose }: Props) {
@@ -61,58 +95,76 @@ function MyOrders({ onClose }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Load orders when component opens
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+
   useEffect(() => {
     const controller = new AbortController();
 
-    const loadInitialOrders = async () => {
+    const loadOrders = async () => {
       try {
-        const data = await fetchOrders(controller.signal);
+        const data = await fetchOrders(
+          page,
+          controller.signal
+        );
 
-        if (!controller.signal.aborted) {
-          setOrders(data);
+        if (controller.signal.aborted) return;
+
+        setTotalPages(data.totalPages);
+        setTotalCount(data.totalCount);
+
+        const lastPage = Math.max(1, data.totalPages);
+
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
         }
+
+        setOrders(data.items);
+        setLoading(false);
       } catch (err) {
         if (controller.signal.aborted) return;
 
+        setOrders([]);
         setError(
           err instanceof Error
             ? err.message
             : "Something went wrong."
         );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     };
 
-    void loadInitialOrders();
+    void loadOrders();
 
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [page, refreshKey]);
 
-  // Refresh button
-  const refreshOrders = async () => {
+  const refreshOrders = () => {
     if (loading) return;
 
     setLoading(true);
     setError("");
+    setRefreshKey((previous) => previous + 1);
+  };
 
-    try {
-      const data = await fetchOrders();
-      setOrders(data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
+  const changePage = (nextPage: number) => {
+    if (
+      loading ||
+      nextPage < 1 ||
+      nextPage > totalPages ||
+      nextPage === page
+    ) {
+      return;
     }
+
+    setLoading(true);
+    setError("");
+    setPage(nextPage);
   };
 
   return (
@@ -161,6 +213,12 @@ function MyOrders({ onClose }: Props) {
           <RefreshCw size={17} />
           Refresh Orders
         </button>
+
+        {!loading && !error && (
+          <p>
+            Total Orders: <strong>{totalCount}</strong>
+          </p>
+        )}
 
         {loading && <p>Loading your orders...</p>}
 
@@ -286,6 +344,76 @@ function MyOrders({ onClose }: Props) {
               </div>
             </div>
           ))}
+
+        {!loading && !error && totalPages > 0 && (
+          <nav
+            aria-label="Orders pagination"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: "15px",
+              marginTop: "20px",
+              padding: "15px 0",
+            }}
+          >
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => changePage(page - 1)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                padding: "10px 15px",
+                border: "none",
+                borderRadius: "8px",
+                background:
+                  page <= 1 ? "#e5e7eb" : "#ea580c",
+                color: page <= 1 ? "#6b7280" : "#fff",
+                cursor:
+                  page <= 1 ? "not-allowed" : "pointer",
+              }}
+            >
+              <ChevronLeft size={18} />
+              Previous
+            </button>
+
+            <strong>
+              Page {page} of {totalPages}
+            </strong>
+
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => changePage(page + 1)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                padding: "10px 15px",
+                border: "none",
+                borderRadius: "8px",
+                background:
+                  page >= totalPages
+                    ? "#e5e7eb"
+                    : "#ea580c",
+                color:
+                  page >= totalPages
+                    ? "#6b7280"
+                    : "#fff",
+                cursor:
+                  page >= totalPages
+                    ? "not-allowed"
+                    : "pointer",
+              }}
+            >
+              Next
+              <ChevronRight size={18} />
+            </button>
+          </nav>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 
@@ -21,16 +20,20 @@ type Props = {
   onClose: () => void;
 };
 
+type OrderPage = {
+  items: Order[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  pendingCount: number;
+  totalValue: number;
+};
+
+const PAGE_SIZE = 10;
 const API_URL = import.meta.env.VITE_API_URL;
 
-const STATUSES = [
-  "Pending",
-  "Confirmed",
-  "Preparing",
-  "Out for Delivery",
-  "Delivered",
-  "Cancelled",
-];
+const STATUS_TRANSITIONS: Record<string, string[]> = { Pending: ["Confirmed", "Cancelled"], Confirmed: ["Preparing", "Cancelled"], Preparing: ["Out for Delivery", "Cancelled"], "Out for Delivery": ["Delivered"], Delivered: [], Cancelled: [] };
 
 async function getCsrfToken(): Promise<string> {
   const response = await fetch(
@@ -65,6 +68,11 @@ export default function AdminDashboard({
   onClose,
 }: Props) {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [totalValue, setTotalValue] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [savingId, setSavingId] =
@@ -73,16 +81,18 @@ export default function AdminDashboard({
   const [foodManagementOpen, setFoodManagementOpen] =
     useState(false);
 
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     setError("");
 
     try {
       const response = await fetch(
-        `${API_URL}/api/orders`,
+        `${API_URL}/api/orders?page=${page}&pageSize=${PAGE_SIZE}`,
         {
           method: "GET",
           credentials: "include",
+          signal,
+          cache: "no-store",
         }
       );
 
@@ -102,36 +112,43 @@ export default function AdminDashboard({
         );
       }
 
-      const data: Order[] = await response.json();
+      const data: OrderPage | Order[] = await response.json();
+      if (signal?.aborted) return;
 
-      setOrders(data);
+      // Support the old API until the backend deployment is complete.
+      const result: OrderPage = Array.isArray(data) ? {
+        items: data.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+        page,
+        pageSize: PAGE_SIZE,
+        totalCount: data.length,
+        totalPages: Math.ceil(data.length / PAGE_SIZE),
+        pendingCount: data.filter(order => order.status === "Pending").length,
+        totalValue: data.filter(order => order.status !== "Cancelled")
+          .reduce((sum, order) => sum + order.totalAmount, 0),
+      } : data;
+
+      setOrders(result.items);
+      setTotalCount(result.totalCount);
+      setTotalPages(result.totalPages);
+      setPendingCount(result.pendingCount);
+      setTotalValue(result.totalValue);
+      if (page > Math.max(1, result.totalPages)) {
+        setPage(Math.max(1, result.totalPages));
+      }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load orders."
-      );
+      if (signal?.aborted) return;
+      setError(err instanceof Error ? err.message : "Unable to load orders.");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function initialize() {
-      await Promise.resolve();
-
-      if (!cancelled) {
-        await loadOrders();
-      }
-    }
-
-    void initialize();
-
-    return () => {
-      cancelled = true;
-    };
+    const controller = new AbortController();
+    void Promise.resolve().then(() => {
+      if (!controller.signal.aborted) return loadOrders(controller.signal);
+    });
+    return () => controller.abort();
   }, [loadOrders]);
 
   async function updateStatus(
@@ -192,17 +209,6 @@ export default function AdminDashboard({
     }
   }
 
-  const pendingCount = orders.filter(
-    (order) => order.status === "Pending"
-  ).length;
-
-  const totalValue = orders
-    .filter((order) => order.status !== "Cancelled")
-    .reduce(
-      (sum, order) => sum + order.totalAmount,
-      0
-    );
-
   return (
     <div style={styles.overlay}>
       <div style={styles.dashboard}>
@@ -240,7 +246,7 @@ export default function AdminDashboard({
         <div style={styles.stats}>
           <div style={styles.statCard}>
             <p>Total Orders</p>
-            <h2>{orders.length}</h2>
+            <h2>{totalCount}</h2>
           </div>
 
           <div style={styles.statCard}>
@@ -263,6 +269,7 @@ export default function AdminDashboard({
           <button
             type="button"
             style={styles.refreshButton}
+            disabled={loading || savingId !== null}
             onClick={() => void loadOrders()}
           >
             Refresh Orders
@@ -334,7 +341,7 @@ export default function AdminDashboard({
 
                   <select
                     value={order.status}
-                    disabled={savingId !== null}
+                    disabled={loading || savingId !== null || (STATUS_TRANSITIONS[order.status]?.length ?? 0) === 0}
                     onChange={(event) =>
                       void updateStatus(
                         order.id,
@@ -343,7 +350,7 @@ export default function AdminDashboard({
                     }
                     style={styles.select}
                   >
-                    {STATUSES.map((status) => (
+                    {[order.status, ...(STATUS_TRANSITIONS[order.status] ?? [])].map((status) => (
                       <option
                         key={status}
                         value={status}
@@ -357,6 +364,19 @@ export default function AdminDashboard({
             ))}
           </div>
         )}
+        <div style={styles.toolbar} aria-label="Order pagination">
+          <button type="button" style={styles.refreshButton}
+            disabled={loading || savingId !== null || page <= 1}
+            onClick={() => { setLoading(true); setPage(p => p - 1); }}>
+            Previous
+          </button>
+          <span aria-live="polite">Page {totalPages === 0 ? 0 : page} of {totalPages}</span>
+          <button type="button" style={styles.refreshButton}
+            disabled={loading || savingId !== null || page >= totalPages}
+            onClick={() => { setLoading(true); setPage(p => p + 1); }}>
+            Next
+          </button>
+        </div>
       </div>
 
       {/* ADMIN FOOD MANAGEMENT MODAL */}
