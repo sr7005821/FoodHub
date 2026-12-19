@@ -28,7 +28,14 @@ const pages = [
   },
 ]
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  define:
+    command === 'build'
+      ? {
+          'import.meta.env.VITE_API_URL': JSON.stringify(''),
+        }
+      : {},
+
   plugins: [
     react(),
     {
@@ -84,4 +91,4 @@ export default defineConfig({
       },
     },
   ],
-})
+}))
