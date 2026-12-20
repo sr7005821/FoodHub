@@ -1,4 +1,3 @@
-
 .categories-section {
   padding: 80px 7%;
   background: #ffffff;
@@ -16,7 +15,7 @@
   letter-spacing: 2px;
 }
 
-.categories-heading h2 {
+.categories-heading h1 {
   font-size: clamp(28px, 3vw, 40px);
   color: #222;
   margin: 12px 0;
@@ -49,6 +48,11 @@
   box-shadow: 0 12px 25px #00000012;
 }
 
+.category-card:focus-visible {
+  outline: 3px solid #c2410c;
+  outline-offset: 4px;
+}
+
 .category-card.active {
   border-color: #f4511e;
   background: #fff0e6;
@@ -60,13 +64,16 @@
   margin-bottom: 18px;
 }
 
-.category-card h3 {
+.category-name {
+  display: block;
   font-size: 21px;
+  font-weight: 700;
   margin: 10px 0;
 }
 
-.category-card p {
-  color: #777;
+.category-description {
+  display: block;
+  color: #666;
   font-size: 14px;
   margin: 0;
 }

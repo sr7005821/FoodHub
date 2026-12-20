@@ -11,25 +11,25 @@ const pages: Record<
   "/": {
     title: "FoodHub - Online Food Ordering System",
     description:
-      "Order delicious food online with FoodHub. Explore food options and enjoy convenient online food ordering.",
+      "Explore FoodHub, an online food ordering platform. Browse burgers, pizza, biryani, Chinese dishes and more, and order your favorite meals.",
   },
 
   "/menu": {
-    title: "Food Menu - FoodHub",
+    title: "Food Menu - Burgers, Pizza & Desi Food - FoodHub",
     description:
-      "Explore the FoodHub menu and order your favorite meals, including Fast Food, Desi, Italian and Chinese cuisines.",
+      "Explore the FoodHub menu featuring burgers, shawarma, pizza, pasta, biryani and Chinese dishes. Browse prices and select your favorite meals.",
   },
 
   "/categories": {
-    title: "Food Categories - FoodHub",
+    title: "Food Categories - Explore Cuisines - FoodHub",
     description:
-      "Browse different food categories on FoodHub and discover your favorite dishes.",
+      "Discover Fast Food, Desi, Italian and Chinese food categories on FoodHub. Explore different cuisines and find your favorite dishes.",
   },
 
   "/about": {
-    title: "About Us - FoodHub",
+    title: "About FoodHub - Online Food Ordering Platform",
     description:
-      "Learn about FoodHub, our mission and our convenient online food ordering platform.",
+      "Learn about FoodHub, our mission and our online food ordering platform designed to make browsing meals and placing orders simple and convenient.",
   },
 };
 

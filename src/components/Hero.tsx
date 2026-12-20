@@ -39,8 +39,8 @@ function Hero() {
 
       <div className="hero-image">
         <img
-          src="/images/hero-food.jpg"
-          alt="Delicious food"
+          src="/images/hero-food.webp"
+          alt="Delicious food" fetchPriority="high" loading="eager"
         />
       </div>
     </section>

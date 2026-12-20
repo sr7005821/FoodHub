@@ -1,4 +1,3 @@
-
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -10,23 +9,32 @@ const BASE_URL =
 const pages = [
   {
     path: 'menu',
-    title: 'Food Menu - FoodHub',
+    title: 'Food Menu - Burgers, Pizza & Desi Food - FoodHub',
     description:
-      'Explore the FoodHub menu and order your favorite meals, including Fast Food, Desi, Italian and Chinese cuisines.',
+      'Explore the FoodHub menu featuring burgers, shawarma, pizza, pasta, biryani and Chinese dishes. Browse prices and select your favorite meals.',
   },
   {
     path: 'categories',
-    title: 'Food Categories - FoodHub',
+    title: 'Food Categories - Explore Cuisines - FoodHub',
     description:
-      'Browse different food categories on FoodHub and discover your favorite dishes.',
+      'Discover Fast Food, Desi, Italian and Chinese food categories on FoodHub. Explore different cuisines and find your favorite dishes.',
   },
   {
     path: 'about',
-    title: 'About Us - FoodHub',
+    title: 'About FoodHub - Online Food Ordering Platform',
     description:
-      'Learn about FoodHub, our mission and our convenient online food ordering platform.',
+      'Learn about FoodHub, our mission and our online food ordering platform designed to make browsing meals and placing orders simple and convenient.',
   },
 ]
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
 
 export default defineConfig(({ command }) => ({
   define:
@@ -44,6 +52,7 @@ export default defineConfig(({ command }) => ({
 
       closeBundle() {
         const dist = resolve(process.cwd(), 'dist')
+
         const template = readFileSync(
           resolve(dist, 'index.html'),
           'utf8'
@@ -51,15 +60,17 @@ export default defineConfig(({ command }) => ({
 
         for (const page of pages) {
           const url = `${BASE_URL}/${page.path}`
+          const title = escapeHtml(page.title)
+          const description = escapeHtml(page.description)
 
           const html = template
             .replace(
               /<title>[\s\S]*?<\/title>/i,
-              `<title>${page.title}</title>`
+              `<title>${title}</title>`
             )
             .replace(
               /<meta\s+name="description"[^>]*>/i,
-              `<meta name="description" content="${page.description}" />`
+              `<meta name="description" content="${description}" />`
             )
             .replace(
               /<link\s+rel="canonical"[^>]*>/i,
@@ -67,11 +78,11 @@ export default defineConfig(({ command }) => ({
             )
             .replace(
               /<meta\s+property="og:title"[^>]*>/i,
-              `<meta property="og:title" content="${page.title}" />`
+              `<meta property="og:title" content="${title}" />`
             )
             .replace(
               /<meta\s+property="og:description"[^>]*>/i,
-              `<meta property="og:description" content="${page.description}" />`
+              `<meta property="og:description" content="${description}" />`
             )
             .replace(
               /<meta\s+property="og:url"[^>]*>/i,

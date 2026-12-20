@@ -1,4 +1,3 @@
-
 import "./Categories.css";
 
 const categories = [
@@ -19,7 +18,7 @@ function Categories({ selected, onSelect }: Props) {
     <section className="categories-section" id="categories">
       <div className="categories-heading">
         <span>EXPLORE OUR CUISINES</span>
-        <h2>What are you craving today?</h2>
+        <h1>Explore Our Food Categories</h1>
         <p>Choose your favorite food category.</p>
       </div>
 
@@ -33,9 +32,20 @@ function Categories({ selected, onSelect }: Props) {
             }`}
             onClick={() => onSelect(category.name)}
           >
-            <span className="category-emoji">{category.emoji}</span>
-            <h3>{category.name}</h3>
-            <p>{category.description}</p>
+            <span
+              className="category-emoji"
+              aria-hidden="true"
+            >
+              {category.emoji}
+            </span>
+
+            <span className="category-name">
+              {category.name}
+            </span>
+
+            <span className="category-description">
+              {category.description}
+            </span>
           </button>
         ))}
       </div>

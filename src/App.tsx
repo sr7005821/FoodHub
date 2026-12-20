@@ -18,7 +18,8 @@ import Checkout from "./components/Checkout";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import MyOrders from "./components/MyOrders";
-import AdminDashboard from "./components/AdminDashboard";
+import { lazy, Suspense } from "react";
+const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 
 import type { Food } from "./data/foods";
 
@@ -515,9 +516,9 @@ function App() {
           ========================= */}
 
       {adminOpen && isAdmin && (
-        <AdminDashboard
+        <Suspense fallback={<p role="status">Loading dashboard...</p>}><AdminDashboard
           onClose={() => setAdminOpen(false)}
-        />
+        /></Suspense>
       )}
 
       {/* =========================

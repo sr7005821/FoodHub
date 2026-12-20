@@ -114,7 +114,7 @@ function FoodGrid({
     <section className="food-section" id="menu">
       <div className="food-heading">
         <span>OUR DELICIOUS MENU</span>
-        <h2>Explore Our Food</h2>
+        <h1>Explore Our Food Menu</h1>
         <p>Discover and order your favorite meals.</p>
       </div>
 
@@ -160,11 +160,11 @@ function FoodGrid({
       {!loading && !error && (
         <>
           <div className="menu-results">
-            <h3>
+            <h2>
               {selectedCategory === "All"
                 ? "All Foods"
                 : selectedCategory}
-            </h3>
+            </h2>
 
             <span>
               {filteredFoods.length} items available
@@ -172,11 +172,11 @@ function FoodGrid({
           </div>
 
           <div className="food-grid">
-            {filteredFoods.map((food) => (
+            {filteredFoods.map((food, index) => (
               <article className="food-card" key={food.id}>
                 <img
                   src={food.image}
-                  alt={food.name}
+                  alt={food.name} loading={index < 4 ? "eager" : "lazy"}
                   decoding="async"
                 />
 

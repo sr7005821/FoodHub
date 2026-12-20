@@ -16,7 +16,7 @@
   letter-spacing: 2px;
 }
 
-.food-heading h2 {
+.food-heading h1 {
   color: #222;
   font-size: clamp(28px, 3vw, 40px);
   margin: 12px 0;
@@ -109,7 +109,7 @@
   gap: 10px;
 }
 
-.menu-results h3 {
+.menu-results h2 {
   margin: 0;
   color: #222;
   font-size: 24px;
@@ -270,7 +270,7 @@
     font-size: 13px;
   }
 
-  .menu-results h3 {
+  .menu-results h2 {
     font-size: 20px;
   }
 

@@ -27,8 +27,8 @@ function About() {
       <div className="about-intro">
         <div className="about-image">
           <img
-            src="/images/hero-food.jpg"
-            alt="FoodHub delicious meals"
+            src="/images/hero-food.webp"
+            alt="FoodHub delicious meals" decoding="async"
           />
         </div>
 
