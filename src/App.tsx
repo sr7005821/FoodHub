@@ -434,13 +434,9 @@ function App() {
             path="/menu"
             element={
               <>
-                <Categories
-                  selected={selectedCategory}
-                  onSelect={setSelectedCategory}
-                />
-
                 <FoodGrid
                   selectedCategory={selectedCategory}
+                  onCategoryChange={setSelectedCategory}
                   onAddToCart={addToCart}
                 />
               </>

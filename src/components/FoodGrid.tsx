@@ -1,12 +1,20 @@
-
 import { useEffect, useState } from "react";
 import { Search, Star, ShoppingCart } from "lucide-react";
 import { foods as localFoods } from "../data/foods";
 import type { Food } from "../data/foods";
 import "./FoodGrid.css";
 
+const categories = [
+  "All",
+  "Fast Food",
+  "Desi",
+  "Italian",
+  "Chinese",
+];
+
 type Props = {
   selectedCategory: string;
+  onCategoryChange: (category: string) => void;
   onAddToCart: (food: Food) => void;
 };
 
@@ -22,8 +30,11 @@ type ApiFood = {
 
 function FoodGrid({
   selectedCategory,
+  onCategoryChange,
   onAddToCart,
 }: Props) {
+
+
   const [search, setSearch] = useState("");
   const [foods, setFoods] = useState<Food[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,7 +105,7 @@ function FoodGrid({
 
     const matchesSearch = food.name
       .toLowerCase()
-      .includes(search.toLowerCase());
+      .includes(search.trim().toLowerCase());
 
     return matchesCategory && matchesSearch;
   });
@@ -104,17 +115,38 @@ function FoodGrid({
       <div className="food-heading">
         <span>OUR DELICIOUS MENU</span>
         <h2>Explore Our Food</h2>
-        <p>Search and order your favorite meals.</p>
+        <p>Discover and order your favorite meals.</p>
       </div>
 
       <div className="food-search">
         <Search size={21} />
         <input
-          type="text"
+          type="search"
+          aria-label="Search food"
           placeholder="Search pizza, burger, biryani..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+      </div>
+
+      <div
+        className="menu-filters"
+        role="group"
+        aria-label="Food categories"
+      >
+        {categories.map((category) => (
+          <button
+            type="button"
+            key={category}
+            className={`menu-filter ${
+              selectedCategory === category ? "active" : ""
+            }`}
+            aria-pressed={selectedCategory === category}
+            onClick={() => onCategoryChange(category)}
+          >
+            {category}
+          </button>
+        ))}
       </div>
 
       {loading && (
@@ -127,10 +159,26 @@ function FoodGrid({
 
       {!loading && !error && (
         <>
+          <div className="menu-results">
+            <h3>
+              {selectedCategory === "All"
+                ? "All Foods"
+                : selectedCategory}
+            </h3>
+
+            <span>
+              {filteredFoods.length} items available
+            </span>
+          </div>
+
           <div className="food-grid">
             {filteredFoods.map((food) => (
               <article className="food-card" key={food.id}>
-                <img src={food.image} alt={food.name} />
+                <img
+                  src={food.image}
+                  alt={food.name}
+                  decoding="async"
+                />
 
                 <div className="food-info">
                   <span className="food-category">
