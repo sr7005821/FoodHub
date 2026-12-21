@@ -87,7 +87,7 @@ function App() {
     const restoreSession = async () => {
       try {
         const response = await fetch(
-          `${API_URL}/api/auth/me`,
+          `${API_URL}/api/auth/session`,
           {
             method: "GET",
             credentials: "include",
@@ -103,8 +103,7 @@ function App() {
           return;
         }
 
-        const user: LoggedInUser =
-          await response.json();
+        const session: { authenticated: boolean; user?: LoggedInUser } = await response.json(); if (!session.authenticated || !session.user) { if (active) { setCurrentUser(null); setCsrfToken(""); } return; } const user = session.user;
 
         const csrfResponse = await fetch(
           `${API_URL}/api/auth/csrf`,
