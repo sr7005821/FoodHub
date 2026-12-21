@@ -1,11 +1,32 @@
+
 import "./Categories.css";
 
 const categories = [
-  { name: "All", emoji: "🍽️", description: "All Delicious Foods" },
-  { name: "Fast Food", emoji: "🍔", description: "Burgers & Snacks" },
-  { name: "Desi", emoji: "🍛", description: "Traditional Meals" },
-  { name: "Italian", emoji: "🍕", description: "Pizza & Pasta" },
-  { name: "Chinese", emoji: "🥡", description: "Noodles & Rice" },
+  {
+    name: "All",
+    emoji: "🍽️",
+    description: "Explore the Complete Food Menu",
+  },
+  {
+    name: "Fast Food",
+    emoji: "🍔",
+    description: "Burgers, Shawarma & Snacks",
+  },
+  {
+    name: "Desi",
+    emoji: "🍛",
+    description: "Biryani & Traditional Meals",
+  },
+  {
+    name: "Italian",
+    emoji: "🍕",
+    description: "Pizza & Pasta",
+  },
+  {
+    name: "Chinese",
+    emoji: "🥡",
+    description: "Noodles & Chinese Rice",
+  },
 ];
 
 type Props = {
@@ -18,8 +39,12 @@ function Categories({ selected, onSelect }: Props) {
     <section className="categories-section" id="categories">
       <div className="categories-heading">
         <span>EXPLORE OUR CUISINES</span>
-        <h1>Explore Our Food Categories</h1>
-        <p>Choose your favorite food category.</p>
+        <h1>FoodHub Food Categories</h1>
+        <p>
+          Explore Fast Food, Desi, Italian and Chinese
+          cuisines. Choose a category to discover meals
+          and browse the FoodHub online food menu.
+        </p>
       </div>
 
       <div className="categories-grid">
@@ -30,6 +55,7 @@ function Categories({ selected, onSelect }: Props) {
             className={`category-card ${
               selected === category.name ? "active" : ""
             }`}
+            aria-pressed={selected === category.name}
             onClick={() => onSelect(category.name)}
           >
             <span

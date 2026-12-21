@@ -114,8 +114,8 @@ function FoodGrid({
     <section className="food-section" id="menu">
       <div className="food-heading">
         <span>OUR DELICIOUS MENU</span>
-        <h1>Explore Our Food Menu</h1>
-        <p>Discover and order your favorite meals.</p>
+        <h1>Explore the FoodHub Menu</h1>
+        <p>Browse burgers, pizza, shawarma, biryani, pasta and Chinese dishes. Explore meal prices and order your favorite food online.</p>
       </div>
 
       <div className="food-search">
@@ -155,7 +155,7 @@ function FoodGrid({
         </p>
       )}
 
-      {error && <p className="no-food">{error}</p>}
+      {error && <p className="no-food" role="alert">{error}</p>}
 
       {!loading && !error && (
         <>
