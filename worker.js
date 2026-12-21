@@ -1,3 +1,4 @@
+
 const BACKEND_URL = "https://foodhub-backend.hostless.app";
 
 export default {
@@ -55,7 +56,9 @@ export default {
 
     const isAsset =
       url.pathname.startsWith("/assets/") ||
-      url.pathname.startsWith("/images/");
+      url.pathname.startsWith("/images/") ||
+      url.pathname.startsWith("/.well-known/") ||
+      url.pathname === "/llms.txt";
 
     if (isAsset) {
       const contentType =
@@ -65,14 +68,17 @@ export default {
         response.status === 404 ||
         contentType.toLowerCase().includes("text/html")
       ) {
-        return new Response("Asset not found.", {
-          status: 404,
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Cache-Control": "no-store",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
+        return new Response(
+          request.method === "HEAD" ? null : "Asset not found.",
+          {
+            status: 404,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "no-store",
+              "X-Content-Type-Options": "nosniff",
+            },
+          }
+        );
       }
     }
 
