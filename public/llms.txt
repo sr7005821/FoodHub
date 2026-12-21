@@ -1,0 +1,17 @@
+
+# FoodHub
+
+> FoodHub is an online food ordering system built using React, ASP.NET Core and PostgreSQL.
+
+FoodHub allows users to explore food categories, browse menus and place orders.
+
+## Public Pages
+
+- [Home](https://foodhub.shahzaib-webdeve.workers.dev/): Introduction to FoodHub.
+- [Menu](https://foodhub.shahzaib-webdeve.workers.dev/menu): Browse available meals and prices.
+- [Categories](https://foodhub.shahzaib-webdeve.workers.dev/categories): Explore food categories.
+- [About](https://foodhub.shahzaib-webdeve.workers.dev/about): Information about FoodHub.
+
+## Optional
+
+- [Sitemap](https://foodhub.shahzaib-webdeve.workers.dev/sitemap.xml): Public website URLs.
