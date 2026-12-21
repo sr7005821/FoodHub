@@ -12,15 +12,16 @@ function Hero() {
         </span>
 
         <h1>
-          Delicious Food,
+          FoodHub
           <br />
-          <span>Delivered to You!</span>
+          <span>Online Food Ordering</span>
         </h1>
 
         <p>
-          Discover your favorite meals from Fast Food, Desi,
-          Italian and Chinese cuisines. Freshly prepared and
-          delivered right to your doorstep.
+          Explore the FoodHub online food menu featuring
+          burgers, pizza, shawarma, biryani, pasta and
+          Chinese dishes. Browse food categories, discover
+          your favorite meals and place orders online.
         </p>
 
         <Link to="/menu" className="hero-button">
@@ -29,11 +30,11 @@ function Hero() {
 
         <div className="hero-features">
           <span>
-            <Truck size={20} /> Fast Delivery
+            <Truck size={20} /> Easy Ordering
           </span>
 
           <span>
-            <Clock3 size={20} /> Fresh Meals
+            <Clock3 size={20} /> Explore Meals
           </span>
         </div>
       </div>
@@ -45,7 +46,7 @@ function Hero() {
           sizes="(max-width: 768px) 88vw, calc(43vw - 25px)"
           width={1600}
           height={900}
-          alt="Delicious food"
+          alt="FoodHub selection of delicious meals"
           fetchPriority="high"
           loading="eager"
         />
