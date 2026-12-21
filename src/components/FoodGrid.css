@@ -1,3 +1,4 @@
+
 .food-section {
   padding: 60px 7% 90px;
   background: #fff8f3;
@@ -10,7 +11,7 @@
 }
 
 .food-heading span {
-  color: #f4511e;
+  color: #c2410c;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -23,7 +24,7 @@
 }
 
 .food-heading p {
-  color: #777;
+  color: #595959;
   margin: 0;
 }
 
@@ -40,11 +41,13 @@
   border: 1px solid #eee;
   border-radius: 12px;
   box-shadow: 0 5px 20px #00000008;
-  color: #f4511e;
+  color: #c2410c;
 }
 
 .food-search:focus-within {
-  border-color: #f4511e;
+  border-color: #c2410c;
+  outline: 2px solid #c2410c;
+  outline-offset: 2px;
 }
 
 .food-search input {
@@ -55,6 +58,11 @@
   font-size: 16px;
   background: transparent;
   color: #222;
+}
+
+.food-search input::placeholder {
+  color: #595959;
+  opacity: 1;
 }
 
 /* Category Filters */
@@ -80,20 +88,20 @@
 }
 
 .menu-filter:hover {
-  color: #f4511e;
-  border-color: #f4511e;
+  color: #9a3412;
+  border-color: #c2410c;
   background: #fff0e6;
 }
 
 .menu-filter.active {
-  background: #f4511e;
-  border-color: #f4511e;
+  background: #c2410c;
+  border-color: #c2410c;
   color: white;
-  box-shadow: 0 4px 12px #f4511e30;
+  box-shadow: 0 4px 12px #c2410c30;
 }
 
 .menu-filter:focus-visible {
-  outline: 3px solid #f4511e;
+  outline: 3px solid #9a3412;
   outline-offset: 3px;
 }
 
@@ -118,7 +126,7 @@
 
 .menu-results span {
   font-size: 14px;
-  color: #777;
+  color: #595959;
 }
 
 /* Food Grid */
@@ -159,7 +167,7 @@
 .food-category {
   display: inline-block;
   background: #fff0e6;
-  color: #e84c1d;
+  color: #9a3412;
   padding: 5px 10px;
   border-radius: 30px;
   font-size: 12px;
@@ -173,7 +181,7 @@
 }
 
 .food-info > p {
-  color: #777;
+  color: #595959;
   line-height: 1.5;
   font-size: 14px;
   min-height: 42px;
@@ -184,7 +192,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #f59e0b;
+  color: #92400e;
   font-weight: 700;
   margin-bottom: 16px;
 }
@@ -208,7 +216,7 @@
   justify-content: center;
   gap: 6px;
   padding: 10px 14px;
-  background: #f4511e;
+  background: #c2410c;
   color: white;
   border: 0;
   border-radius: 9px;
@@ -217,14 +225,19 @@
 }
 
 .food-bottom button:hover {
-  background: #d94314;
+  background: #9a3412;
+}
+
+.food-bottom button:focus-visible {
+  outline: 3px solid #9a3412;
+  outline-offset: 3px;
 }
 
 .no-food {
   text-align: center;
   padding: 40px;
   font-size: 18px;
-  color: #777;
+  color: #595959;
 }
 
 /* Tablet Responsive */
