@@ -15,7 +15,7 @@
 .about-tag {
   display: inline-block;
   background: #fff0e5;
-  color: #ea580c;
+  color: #c2410c;
   padding: 8px 20px;
   border-radius: 30px;
   font-size: 14px;
@@ -30,7 +30,7 @@
 }
 
 .about-heading h1 span {
-  color: #ea580c;
+  color: #c2410c;
 }
 
 .about-heading p {
@@ -76,7 +76,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #ea580c;
+  background: #c2410c;
   color: #ffffff;
   padding: 14px 26px;
   border-radius: 10px;
@@ -87,7 +87,7 @@
 }
 
 .about-button:hover {
-  background: #c2410c;
+  background: #9a3412;
   color: #ffffff;
   transform: translateY(-2px);
 }
@@ -131,7 +131,7 @@
 }
 
 .about-card svg {
-  color: #ea580c;
+  color: #c2410c;
   margin-bottom: 15px;
 }
 
@@ -157,7 +157,7 @@
 }
 
 .about-bottom svg {
-  color: #ea580c;
+  color: #c2410c;
   margin-bottom: 12px;
 }
 

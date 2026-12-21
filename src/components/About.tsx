@@ -1,6 +1,7 @@
+
 import {
   UtensilsCrossed,
-  Truck,
+  ShoppingCart,
   Clock3,
   ShieldCheck,
   Heart,
@@ -16,44 +17,60 @@ function About() {
         <span className="about-tag">About Us</span>
 
         <h1>
-          Welcome to <span>FoodHub</span>
+          About <span>FoodHub</span>
         </h1>
 
         <p>
-          Your favorite food, just a few clicks away.
+          A modern online food ordering system designed
+          for a simple and convenient experience.
         </p>
       </div>
 
       <div className="about-intro">
         <div className="about-image">
           <img
-            src="/images/hero-food.webp"
-            alt="FoodHub delicious meals" decoding="async"
+            src="/images/hero-food-v2-800.webp"
+            srcSet="/images/hero-food-v2-480.webp 480w, /images/hero-food-v2-800.webp 800w, /images/hero-food-v2-1200.webp 1200w, /images/hero-food.webp 1600w"
+            sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1200px) 46vw, 554px"
+            width={1600}
+            height={900}
+            alt="Selection of burgers, pizza, biryani and pasta"
+            decoding="async"
           />
         </div>
 
         <div className="about-content">
-          <h2>Who We Are</h2>
+          <h2>What Is FoodHub?</h2>
 
           <p>
-            FoodHub is an online food ordering platform
-            designed to make food ordering simple,
-            convenient, and enjoyable.
+            FoodHub is a full-stack online food ordering
+            project that makes browsing menus, selecting
+            meals and placing orders simple and convenient.
           </p>
 
           <p>
-            Explore a variety of delicious meals, including
-            Fast Food, Desi, Italian, and Chinese cuisines.
-            Browse our menu, select your favorite dishes,
-            and place your order online.
+            Explore Fast Food, Desi, Italian and Chinese
+            cuisines, including burgers, pizza, shawarma,
+            biryani and pasta. Browse food categories,
+            compare prices and manage your shopping cart.
           </p>
 
           <h2>Our Mission</h2>
 
           <p>
-            Our mission is to provide a convenient food
-            ordering experience through a user-friendly
-            platform, reliable service, and quality meals.
+            Our mission is to demonstrate a user-friendly
+            food ordering experience with responsive
+            design, account protection and efficient
+            order management.
+          </p>
+
+          <h2>Technology Behind FoodHub</h2>
+
+          <p>
+            FoodHub is built using React and TypeScript
+            for the frontend, ASP.NET Core Web API for
+            the backend, and PostgreSQL for database
+            management.
           </p>
 
           <Link to="/menu" className="about-button">
@@ -68,28 +85,28 @@ function About() {
         <div className="about-grid">
           <div className="about-card">
             <UtensilsCrossed size={36} />
-            <h3>Delicious Food</h3>
+            <h3>Explore Food Categories</h3>
             <p>
-              Explore a variety of meals from different
-              cuisines.
+              Discover a variety of meals from different
+              cuisines and browse available prices.
             </p>
           </div>
 
           <div className="about-card">
-            <Truck size={36} />
-            <h3>Convenient Delivery</h3>
+            <ShoppingCart size={36} />
+            <h3>Easy Online Ordering</h3>
             <p>
-              Order your favorite meals from the comfort
-              of your home.
+              Add meals to your cart, manage quantities
+              and place orders online.
             </p>
           </div>
 
           <div className="about-card">
             <Clock3 size={36} />
-            <h3>Easy Ordering</h3>
+            <h3>Order Tracking</h3>
             <p>
-              Browse, select, and order food in just a
-              few simple steps.
+              View your order history and check the
+              current status of your orders.
             </p>
           </div>
 
@@ -97,8 +114,9 @@ function About() {
             <ShieldCheck size={36} />
             <h3>Account Protection</h3>
             <p>
-              Built with security features to help
-              protect your account.
+              Built with authentication, authorization
+              and security features to help protect
+              your account.
             </p>
           </div>
         </div>
@@ -106,13 +124,15 @@ function About() {
 
       <div className="about-bottom">
         <Heart size={32} />
-        <h2>Good Food, Great Experience</h2>
+        <h2>Complete Food Ordering Experience</h2>
         <p>
-          Discover your next favorite meal with FoodHub.
+          FoodHub includes customer ordering features
+          and an admin dashboard for managing food
+          items and customer orders.
         </p>
 
         <Link to="/menu" className="about-button">
-          Order Now
+          Explore FoodHub Menu
         </Link>
       </div>
     </section>
