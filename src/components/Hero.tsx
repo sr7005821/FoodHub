@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { ArrowRight, Clock3, Truck } from "lucide-react";
 import "./Hero.css";
@@ -39,8 +40,14 @@ function Hero() {
 
       <div className="hero-image">
         <img
-          src="/images/hero-food.webp"
-          alt="Delicious food" fetchPriority="high" loading="eager"
+          src="/images/hero-food-v2-800.webp"
+          srcSet="/images/hero-food-v2-480.webp 480w, /images/hero-food-v2-800.webp 800w, /images/hero-food-v2-1200.webp 1200w, /images/hero-food.webp 1600w"
+          sizes="(max-width: 768px) 88vw, calc(43vw - 25px)"
+          width={1600}
+          height={900}
+          alt="Delicious food"
+          fetchPriority="high"
+          loading="eager"
         />
       </div>
     </section>

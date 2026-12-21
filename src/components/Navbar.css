@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #f4511e;
+  color: #c2410c;
   font-size: 26px;
   font-weight: 800;
   text-decoration: none;
@@ -36,7 +36,7 @@
 
 .navbar-links a:hover,
 .navbar-search:hover {
-  color: #f4511e;
+  color: #c2410c;
 }
 
 .navbar-search {
@@ -55,11 +55,11 @@
 
 .navbar-cart {
   background: #fff2eb;
-  color: #f4511e;
+  color: #9a3412;
 }
 
 .cart-count {
-  background: #f4511e;
+  background: #c2410c;
   color: white;
   border-radius: 50%;
   padding: 2px 7px;
@@ -67,8 +67,18 @@
 }
 
 .navbar-login {
-  background: #f4511e;
+  background: #c2410c;
   color: white;
+}
+
+.navbar-login:hover {
+  background: #9a3412;
+}
+
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+  outline: 3px solid #9a3412;
+  outline-offset: 4px;
 }
 
 @media (max-width: 768px) {

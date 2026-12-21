@@ -16,7 +16,7 @@
 .hero-tag {
   display: inline-block;
   background: #ffe4d5;
-  color: #ed5725;
+  color: #9a3412;
   padding: 9px 17px;
   border-radius: 30px;
   font-weight: 700;
@@ -31,7 +31,7 @@
 }
 
 .hero h1 span {
-  color: #f4511e;
+  color: #c2410c;
 }
 
 .hero p {
@@ -45,7 +45,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  background: #f4511e;
+  background: #c2410c;
   color: white;
   padding: 15px 28px;
   border-radius: 10px;
@@ -54,7 +54,12 @@
 }
 
 .hero-button:hover {
-  background: #dc4215;
+  background: #9a3412;
+}
+
+.hero-button:focus-visible {
+  outline: 3px solid #9a3412;
+  outline-offset: 4px;
 }
 
 .hero-features {
@@ -73,11 +78,14 @@
 }
 
 .hero-features svg {
-  color: #f4511e;
+  color: #c2410c;
 }
 
 .hero-image img {
+  display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   max-height: 460px;
   object-fit: cover;
   border-radius: 28px;
